@@ -11,6 +11,33 @@ const CHATWOOT_CONFIG = {
 };
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // List inboxes to verify correct inbox ID
+  app.get('/api/chatwoot/inboxes', async (req, res) => {
+    try {
+      const response = await fetch(`${CHATWOOT_CONFIG.baseURL}/api/v1/accounts/${CHATWOOT_CONFIG.accountId}/inboxes`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          'api_access_token': CHATWOOT_CONFIG.token,
+        },
+      });
+
+      const responseText = await response.text();
+      console.log('Inboxes response:', response.status, responseText);
+
+      if (!response.ok) {
+        console.error('Failed to get inboxes:', response.status, responseText);
+        return res.status(response.status).json({ error: responseText });
+      }
+
+      const data = JSON.parse(responseText);
+      res.json(data);
+    } catch (error) {
+      console.error('Get inboxes error:', error);
+      res.status(500).json({ error: 'Failed to get inboxes' });
+    }
+  });
+
   // Chatwoot API proxy routes
   app.post('/api/chatwoot/contacts', async (req, res) => {
     try {
