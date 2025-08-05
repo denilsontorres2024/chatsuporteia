@@ -1,0 +1,143 @@
+// ✅ Prompt Completo e Otimizado para Loveable com Garantia de Integração Direta com Chatwoot + Tela de Login Única
+
+const prompt = `
+
+## 📌 OBJETIVO PRINCIPAL
+Criar uma aplicação web (SPA) sem tela inicial, com:
+
+- Uma única tela de login (usuário e senha fixos)
+- Um chat widget totalmente funcional, 100% integrado com Chatwoot após autenticação
+
+---
+
+## 🔐 LOGIN SIMPLES
+- Usuário: \`admin\`
+- Senha: \`Lendario2025\`
+- Após login, iniciar automaticamente o chat com integração direta à API do Chatwoot
+
+---
+
+## 🔑 CONFIGURAÇÃO DO CHATWOOT (NÃO ALTERAR)
+
+const CHATWOOT_CONFIG = {
+  baseURL: 'https://admin-sdr.lendario.ai',
+  accountId: 1,
+  token: 'T8Hh7qQUtyiaSnHSooNyCL9d', // api_access_token
+  inboxId: 1, // ID da inbox tipo API criada no Chatwoot
+  inboxName: 'deniteste'
+};
+
+---
+
+## 🧠 LÓGICA DE INTEGRAÇÃO COM CHATWOOT
+
+1. Após login, verificar se existe \`contactId\` e \`conversationId\` salvos no localStorage.
+2. Se não existir:
+   - Criar um contato via:
+     \`POST /api/v1/accounts/{accountId}/contacts\`
+   - Criar uma conversa via:
+     \`POST /api/v1/accounts/{accountId}/conversations\`
+     Enviar \`inbox_id\`, \`contact_id\`, e um \`source_id\` único
+3. Persistir \`contactId\`, \`conversationId\`, \`sourceId\` no localStorage
+4. Inicializar polling de mensagens via:
+   \`GET /api/v1/accounts/{accountId}/conversations/{conversationId}/messages\`
+   a cada 3 segundos
+5. Enviar mensagens com:
+
+\`\`\`js
+async function enviarMensagemUsuario(textoDigitado, conversationId) {
+  if (!textoDigitado.trim()) return;
+  try {
+    const resposta = await fetch(
+      \`\${CHATWOOT_CONFIG.baseURL}/api/v1/accounts/\${CHATWOOT_CONFIG.accountId}/conversations/\${conversationId}/messages\`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'api_access_token': CHATWOOT_CONFIG.token
+        },
+        body: JSON.stringify({
+          content: textoDigitado,
+          message_type: 'incoming',
+          private: false
+        })
+      }
+    );
+    if (!resposta.ok) throw new Error('Erro ao enviar mensagem');
+    const dados = await resposta.json();
+    atualizarInterfaceUsuario(dados);
+  } catch (erro) {
+    console.error('Erro Chatwoot:', erro);
+    alert('Erro ao enviar mensagem. Tente novamente.');
+  }
+}
+\`\`\`
+
+---
+
+## 💾 PERSISTÊNCIA
+
+- Armazenar \`contactId\`, \`conversationId\`, \`sourceId\` no localStorage após criação
+- Na próxima sessão, reutilizar esses dados (se válidos)
+- Opcional: validar se a conversa ainda está \`open\` via API antes de reutilizar
+
+---
+
+## 🎨 ESTILO E DESIGN DO WIDGET
+
+- Cor Principal: Dourado (#d4af37)
+- Fundo: Preto (#0a0a0a), Cards (#1a1a1a)
+- Texto: Branco (#ffffff), Secundário (#9ca3af)
+- Tipografia moderna, com nome do chat: **"Academia Lend[IA]ria"**
+
+### Elementos:
+- Botão flutuante no canto inferior direito (fixo)
+- Widget 400x600px no desktop, fullscreen no mobile
+- Header com nome da marca e botão de fechar (✕)
+- Mensagem de boas-vindas ao abrir
+- Área de mensagens com scroll e auto update
+- Campo de input fixo no rodapé + botão de envio
+
+---
+
+## 🌐 CORS (Cross-Origin)
+
+Certifique-se de que o servidor Chatwoot está configurado com CORS corretamente. Exemplo de headers no NGINX:
+
+\`\`\`nginx
+add_header 'Access-Control-Allow-Origin' '*';
+add_header 'Access-Control-Allow-Methods' 'GET, POST, OPTIONS';
+add_header 'Access-Control-Allow-Headers' 'Authorization, Content-Type, api_access_token';
+\`\`\`
+
+Ou, defina a variável de ambiente \`CORS_ORIGINS=https://app.loveable.com\` no backend do Chatwoot.
+
+---
+
+## 📁 ESTRUTURA DE ARQUIVOS
+
+src/
+├── App.jsx                  // controle principal de login ou chat
+├── Login.jsx                // tela de autenticação
+├── ChatWidget.jsx           // widget de chat com polling e UI
+└── chatwoot.service.js      // chamadas à API do Chatwoot (criação, envio, etc)
+
+public/
+└── widget.js                // script opcional do botão flutuante
+
+---
+
+## ✅ GARANTIAS
+
+- Login único com credenciais fixas
+- Conexão 100% direta com API do Chatwoot (sem uso do widget externo)
+- Criação e reutilização de contato/conversa via localStorage
+- Envio e recebimento de mensagens por polling (3s)
+- Estilo moderno e responsivo, alinhado à marca
+- CORS tratado para funcionar no navegador sem bloqueios
+
+---
+
+Siga este prompt rigorosamente para que a aplicação funcione 100% integrada com Chatwoot e com experiência fluida para o usuário final.
+
+`;
