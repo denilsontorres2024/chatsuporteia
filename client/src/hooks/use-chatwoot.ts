@@ -35,17 +35,23 @@ export function useChatwoot() {
     try {
       console.log('Creating contact...');
       // Create contact
-      const contact = await chatwootService.createContact('admin', 'admin@lendario.ai');
-      console.log('Contact created:', contact);
+      const contactResponse = await chatwootService.createContact('admin', 'admin@lendario.ai');
+      console.log('Contact created:', contactResponse);
       
-      // Create conversation using the sourceId from contact creation
-      const sourceId = contact.sourceId || `web_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-      console.log('Creating conversation with sourceId:', sourceId);
-      const conversation = await chatwootService.createConversation(contact.id, sourceId);
+      // Extract contact ID from the nested response structure
+      const contactId = contactResponse.payload?.contact?.id || contactResponse.id;
+      const sourceId = contactResponse.sourceId || `web_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      
+      if (!contactId) {
+        throw new Error('Contact ID not found in response');
+      }
+      
+      console.log('Creating conversation with contactId:', contactId, 'sourceId:', sourceId);
+      const conversation = await chatwootService.createConversation(contactId, sourceId);
       console.log('Conversation created:', conversation);
 
       const newSessionData: SessionData = {
-        contactId: contact.id,
+        contactId: contactId,
         conversationId: conversation.id,
         sourceId,
       };
