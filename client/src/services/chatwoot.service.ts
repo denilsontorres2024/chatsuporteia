@@ -16,26 +16,26 @@ class ChatwootService {
   }
 
   private async makeRequest(endpoint: string, options: RequestInit = {}) {
-    const url = `${this.config.baseURL}/api/v1/accounts/${this.config.accountId}${endpoint}`;
+    // Use backend proxy to avoid CORS issues
+    const url = `/api/chatwoot${endpoint}`;
     
     const response = await fetch(url, {
       ...options,
       headers: {
         'Content-Type': 'application/json',
-        'api_access_token': this.config.token,
         ...options.headers,
       },
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`Chatwoot API Error: ${response.status} - ${errorText}`);
+      const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+      throw new Error(`Chatwoot API Error: ${response.status} - ${errorData.error || 'Unknown error'}`);
     }
 
     return response.json();
   }
 
-  async createContact(name: string, email?: string): Promise<ChatwootContact> {
+  async createContact(name: string, email?: string): Promise<ChatwootContact & { sourceId: string }> {
     const sourceId = `web_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
     
     const contactData = {
@@ -52,7 +52,6 @@ class ChatwootService {
 
   async createConversation(contactId: number, sourceId: string): Promise<ChatwootConversation> {
     const conversationData = {
-      inbox_id: this.config.inboxId,
       contact_id: contactId,
       source_id: sourceId,
     };

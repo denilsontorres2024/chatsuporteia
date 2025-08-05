@@ -33,12 +33,16 @@ export function useChatwoot() {
 
     setIsLoading(true);
     try {
+      console.log('Creating contact...');
       // Create contact
       const contact = await chatwootService.createContact('admin', 'admin@lendario.ai');
+      console.log('Contact created:', contact);
       
-      // Create conversation
-      const sourceId = `web_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      // Create conversation using the sourceId from contact creation
+      const sourceId = contact.sourceId || `web_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      console.log('Creating conversation with sourceId:', sourceId);
       const conversation = await chatwootService.createConversation(contact.id, sourceId);
+      console.log('Conversation created:', conversation);
 
       const newSessionData: SessionData = {
         contactId: contact.id,
@@ -50,6 +54,7 @@ export function useChatwoot() {
       localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(newSessionData));
       setSessionData(newSessionData);
 
+      console.log('Session data saved:', newSessionData);
       return newSessionData;
     } catch (error) {
       console.error('Failed to initialize chat session:', error);
