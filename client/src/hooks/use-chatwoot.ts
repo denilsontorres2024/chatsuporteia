@@ -27,19 +27,32 @@ export function useChatwoot() {
     }
   }, []);
 
-  // Initialize chat session with fallback to local mode
+  // Initialize chat session with Chatwoot
   const initializeSession = useCallback(async () => {
     if (sessionData) return sessionData;
 
     setIsLoading(true);
     try {
-      console.log('Initializing chat session...');
+      console.log('Creating contact...');
+      // Create contact with unique email
+      const contactResponse = await chatwootService.createContact('admin');
+      console.log('Contact created:', contactResponse);
       
-      // Create a simple local session for now
-      const sourceId = `web_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      // Extract contact ID from the nested response structure
+      const contactId = (contactResponse as any).payload?.contact?.id || contactResponse.id;
+      const sourceId = (contactResponse as any).sourceId || `web_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      
+      if (!contactId) {
+        throw new Error('Contact ID not found in response');
+      }
+      
+      console.log('Creating conversation with contactId:', contactId, 'sourceId:', sourceId);
+      const conversation = await chatwootService.createConversation(contactId, sourceId);
+      console.log('Conversation created:', conversation);
+
       const newSessionData: SessionData = {
-        contactId: 1,
-        conversationId: 1,
+        contactId: contactId,
+        conversationId: conversation.id,
         sourceId,
       };
 
@@ -47,45 +60,16 @@ export function useChatwoot() {
       localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(newSessionData));
       setSessionData(newSessionData);
 
-      console.log('Local session initialized:', newSessionData);
-      
-      // Add welcome message to local state
-      const welcomeMessage = {
-        id: 1,
-        content: "Olá! 👋 Bem-vindo à Academia Lend[IA]ria! Sou seu assistente inteligente e estou aqui para ajudar com suas dúvidas sobre nossos cursos, metodologias e muito mais.",
-        message_type: 'outgoing' as const,
-        created_at: new Date().toISOString(),
-        conversation_id: 1,
-        sender: {
-          id: 1,
-          name: 'Assistente IA',
-          type: 'agent' as const
-        },
-        private: false
-      };
-      
-      setMessages([welcomeMessage]);
-      
+      console.log('Session data saved:', newSessionData);
       return newSessionData;
     } catch (error) {
       console.error('Failed to initialize chat session:', error);
       toast({
         title: "Erro de Conexão",
-        description: "Inicializando chat em modo local.",
-        variant: "default",
+        description: "Não foi possível inicializar o chat. Tente novamente.",
+        variant: "destructive",
       });
-      
-      // Fallback to local session
-      const sourceId = `local_${Date.now()}`;
-      const fallbackSession: SessionData = {
-        contactId: 1,
-        conversationId: 1,
-        sourceId,
-      };
-      
-      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(fallbackSession));
-      setSessionData(fallbackSession);
-      return fallbackSession;
+      throw error;
     } finally {
       setIsLoading(false);
     }
@@ -101,64 +85,23 @@ export function useChatwoot() {
     }
   }, []);
 
-  // Send message (local mode for now)
+  // Send message
   const sendMessage = useCallback(async (content: string) => {
     if (!content.trim() || !sessionData) return;
 
     try {
-      // Add user message immediately
-      const userMessage = {
-        id: Date.now(),
-        content: content.trim(),
-        message_type: 'incoming' as const,
-        created_at: new Date().toISOString(),
-        conversation_id: sessionData.conversationId,
-        sender: {
-          id: 2,
-          name: 'admin',
-          type: 'user' as const
-        },
-        private: false
-      };
+      setIsTyping(false);
+      const message = await chatwootService.sendMessage(sessionData.conversationId, content.trim());
       
-      setMessages(prev => [...prev, userMessage]);
+      // Add message to local state immediately for better UX
+      setMessages(prev => [...prev, message]);
       
       // Show typing indicator for bot response
       setIsTyping(true);
-      
-      // Simulate bot response after 1-2 seconds
-      setTimeout(() => {
-        const botResponses = [
-          "Obrigado pela sua mensagem! Como posso ajudar você hoje?",
-          "Interessante! Você gostaria de saber mais sobre nossos cursos?",
-          "Estou aqui para ajudar com qualquer dúvida sobre a Academia Lend[IA]ria.",
-          "Que ótima pergunta! Posso fornecer mais informações sobre esse tópico.",
-          "Vou verificar isso para você. Em que mais posso ajudar?"
-        ];
-        
-        const randomResponse = botResponses[Math.floor(Math.random() * botResponses.length)];
-        
-        const botMessage = {
-          id: Date.now() + 1,
-          content: randomResponse,
-          message_type: 'outgoing' as const,
-          created_at: new Date().toISOString(),
-          conversation_id: sessionData.conversationId,
-          sender: {
-            id: 1,
-            name: 'Assistente IA',
-            type: 'agent' as const
-          },
-          private: false
-        };
-        
-        setMessages(prev => [...prev, botMessage]);
-        setIsTyping(false);
-      }, 1000 + Math.random() * 1000);
+      setTimeout(() => setIsTyping(false), 2000);
       
     } catch (error) {
       console.error('Failed to send message:', error);
-      setIsTyping(false);
       toast({
         title: "Erro ao Enviar",
         description: "Não foi possível enviar a mensagem. Tente novamente.",
@@ -167,13 +110,22 @@ export function useChatwoot() {
     }
   }, [sessionData, toast]);
 
-  // Message polling (disabled in local mode)
+  // Message polling
   useEffect(() => {
     if (!sessionData) return;
-    
-    // Skip all polling in local mode
-    console.log('Running in local mode - no polling needed');
-  }, [sessionData]);
+
+    const pollMessages = async () => {
+      await fetchMessages(sessionData.conversationId);
+    };
+
+    // Initial fetch
+    pollMessages();
+
+    // Set up polling
+    const interval = setInterval(pollMessages, POLLING_INTERVAL);
+
+    return () => clearInterval(interval);
+  }, [sessionData, fetchMessages]);
 
   // Clear session (logout)
   const clearSession = useCallback(() => {

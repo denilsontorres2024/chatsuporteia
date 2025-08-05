@@ -6,7 +6,7 @@ const CHATWOOT_CONFIG = {
   baseURL: 'https://admin-sdr.lendario.ai',
   accountId: 1,
   token: 'T8Hh7qQUtyiaSnHSooNyCL9d',
-  inboxId: 1,
+  inboxId: 9,
   inboxName: 'deniteste'
 };
 
