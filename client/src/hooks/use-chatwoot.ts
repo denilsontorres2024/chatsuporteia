@@ -34,13 +34,13 @@ export function useChatwoot() {
     setIsLoading(true);
     try {
       console.log('Creating contact...');
-      // Create contact
-      const contactResponse = await chatwootService.createContact('admin', 'admin@lendario.ai');
+      // Create contact with unique email
+      const contactResponse = await chatwootService.createContact('admin');
       console.log('Contact created:', contactResponse);
       
       // Extract contact ID from the nested response structure
-      const contactId = contactResponse.payload?.contact?.id || contactResponse.id;
-      const sourceId = contactResponse.sourceId || `web_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      const contactId = (contactResponse as any).payload?.contact?.id || contactResponse.id;
+      const sourceId = (contactResponse as any).sourceId || `web_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
       
       if (!contactId) {
         throw new Error('Contact ID not found in response');

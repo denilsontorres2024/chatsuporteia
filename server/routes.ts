@@ -16,10 +16,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { name, email, identifier } = req.body;
       const sourceId = identifier || `web_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      const uniqueEmail = `user_${sourceId}@lendario.ai`;
       
       const contactData = {
         name,
-        email: email || `user_${sourceId}@lendario.ai`,
+        email: uniqueEmail,
         identifier: sourceId,
       };
 
