@@ -52,10 +52,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { contact_id, source_id } = req.body;
       
       const conversationData = {
+        source_id: source_id,
         inbox_id: CHATWOOT_CONFIG.inboxId,
-        contact_id,
-        source_id,
+        contact_id: contact_id,
+        status: "open",
+        message: {
+          content: "Olá! 👋 Bem-vindo à Academia Lend[IA]ria! Sou seu assistente inteligente e estou aqui para ajudar."
+        }
       };
+
+      console.log('Creating conversation with data:', JSON.stringify(conversationData, null, 2));
 
       const response = await fetch(`${CHATWOOT_CONFIG.baseURL}/api/v1/accounts/${CHATWOOT_CONFIG.accountId}/conversations`, {
         method: 'POST',
@@ -66,13 +72,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         body: JSON.stringify(conversationData),
       });
 
+      const responseText = await response.text();
+      console.log('Chatwoot conversation response:', response.status, responseText);
+
       if (!response.ok) {
-        const errorText = await response.text();
-        console.error('Chatwoot conversation creation error:', response.status, errorText);
-        return res.status(response.status).json({ error: errorText });
+        console.error('Chatwoot conversation creation error:', response.status, responseText);
+        return res.status(response.status).json({ error: responseText });
       }
 
-      const data = await response.json();
+      const data = JSON.parse(responseText);
       res.json(data);
     } catch (error) {
       console.error('Conversation creation error:', error);
