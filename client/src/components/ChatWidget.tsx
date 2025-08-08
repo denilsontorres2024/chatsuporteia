@@ -12,7 +12,8 @@ import {
   Video, 
   MoreVertical,
   Paperclip,
-  X
+  X,
+  Code
 } from 'lucide-react';
 import { useChatwoot } from '@/hooks/use-chatwoot';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -20,10 +21,17 @@ import { ChatwootMessage } from '@/types/chatwoot';
 
 interface ChatWidgetProps {
   onClose?: () => void;
-  onLogout: () => void;
+  onLogout?: () => void;
+  onShowEmbedCode?: () => void;
+  embedded?: boolean;
+  initialSessionData?: {
+    contactId: number;
+    conversationId: number;
+    sourceId: string;
+  } | null;
 }
 
-export default function ChatWidget({ onClose, onLogout }: ChatWidgetProps) {
+export default function ChatWidget({ onClose, onLogout, onShowEmbedCode, embedded = false, initialSessionData = null }: ChatWidgetProps) {
   const [messageInput, setMessageInput] = useState('');
   const isMobile = useIsMobile();
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -36,12 +44,17 @@ export default function ChatWidget({ onClose, onLogout }: ChatWidgetProps) {
     initializeSession,
     sendMessage,
     clearSession,
+    setSessionData
   } = useChatwoot();
 
-  // Initialize session on mount
+  // Initialize session on mount or use provided session data
   useEffect(() => {
-    initializeSession();
-  }, [initializeSession]);
+    if (initialSessionData) {
+      setSessionData(initialSessionData);
+    } else {
+      initializeSession();
+    }
+  }, [initializeSession, initialSessionData, setSessionData]);
 
   // Auto-scroll to bottom
   useEffect(() => {
@@ -141,6 +154,11 @@ export default function ChatWidget({ onClose, onLogout }: ChatWidgetProps) {
             </div>
           </div>
           <div className="flex items-center space-x-2">
+            {onShowEmbedCode && (
+              <Button variant="ghost" size="icon" onClick={onShowEmbedCode} className="text-text-secondary hover:text-white">
+                <Code className="h-5 w-5" />
+              </Button>
+            )}
             {onClose && (
               <Button variant="ghost" size="icon" onClick={onClose} className="text-text-secondary hover:text-white">
                 <X className="h-5 w-5" />
@@ -294,6 +312,12 @@ export default function ChatWidget({ onClose, onLogout }: ChatWidgetProps) {
             </div>
           </div>
           <div className="flex items-center space-x-2">
+            {onShowEmbedCode && (
+              <Button variant="ghost" size="sm" onClick={onShowEmbedCode} className="text-text-secondary hover:text-white hover:bg-gray-700 flex items-center gap-1">
+                <Code className="h-4 w-4" />
+                <span>Incorporar</span>
+              </Button>
+            )}
             <Button variant="ghost" size="icon" className="text-text-secondary hover:text-white hover:bg-gray-700">
               <Phone className="h-4 w-4" />
             </Button>

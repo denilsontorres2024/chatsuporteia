@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teste de Incorporação do Chat</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background-color: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #333;
+    }
+    .chat-container {
+      margin-top: 20px;
+      border: 1px solid #ddd;
+      height: 500px;
+      border-radius: 8px;
+    }
+    .controls {
+      margin-bottom: 20px;
+    }
+    input, button {
+      padding: 8px 12px;
+      margin-right: 10px;
+    }
+    button {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Teste de Incorporação do Chat</h1>
+    
+    <div class="controls">
+      <label for="conversationId">ID da Conversa:</label>
+      <input type="text" id="conversationId" value="16136">
+      
+      <label for="sourceId">ID da Fonte:</label>
+      <input type="text" id="sourceId" value="web_1754615022035_qo7d8dvk7">
+      
+      <button onclick="loadChat()">Carregar Chat</button>
+    </div>
+    
+    <div id="chat-container" class="chat-container"></div>
+  </div>
+
+  <script src="/embed.js"></script>
+  <script>
+    function loadChat() {
+      const conversationId = document.getElementById('conversationId').value;
+      const sourceId = document.getElementById('sourceId').value;
+      
+      // Limpar container anterior
+      const container = document.getElementById('chat-container');
+      container.innerHTML = '';
+      
+      // Inicializar chat
+      window.AcademiaLendariaChat.init({
+        elementId: 'chat-container',
+        conversationId: conversationId,
+        sourceId: sourceId,
+        floating: false,
+        width: '100%',
+        height: '100%'
+      });
+    }
+  </script>
+</body>
+</html>

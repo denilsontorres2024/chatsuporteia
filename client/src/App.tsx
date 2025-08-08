@@ -6,8 +6,10 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Login from "@/components/Login";
 import ChatWidget from "@/components/ChatWidget";
 import FloatingChatButton from "@/components/FloatingChatButton";
+import EmbedCode from "@/components/EmbedCode";
+import { Route, Switch } from "wouter";
 
-type AppState = 'login' | 'chat' | 'minimized';
+type AppState = 'login' | 'chat' | 'minimized' | 'embed';
 
 function App() {
   const [appState, setAppState] = useState<AppState>('login');
@@ -28,6 +30,14 @@ function App() {
     setAppState('chat');
   };
 
+  const handleShowEmbedCode = () => {
+    setAppState('embed');
+  };
+
+  const handleBackFromEmbed = () => {
+    setAppState('chat');
+  };
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
@@ -40,6 +50,14 @@ function App() {
             <ChatWidget 
               onClose={handleMinimize}
               onLogout={handleLogout}
+              onShowEmbedCode={handleShowEmbedCode}
+            />
+          )}
+          
+          {appState === 'embed' && (
+            <EmbedCode 
+              onBack={handleBackFromEmbed}
+              sessionData={JSON.parse(localStorage.getItem('chatwoot_session') || 'null')}
             />
           )}
           

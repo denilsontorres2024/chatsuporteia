@@ -81,7 +81,15 @@ class ChatwootService {
   }
 
   async getConversation(conversationId: number): Promise<ChatwootConversation> {
-    return this.makeRequest(`/conversations/${conversationId}`);
+    try {
+      console.log(`Solicitando conversa ${conversationId} via API`);
+      const result = await this.makeRequest(`/conversations/${conversationId}`);
+      console.log(`Resultado da API para conversa ${conversationId}:`, result);
+      return result;
+    } catch (error) {
+      console.error(`Erro ao obter conversa ${conversationId}:`, error);
+      throw error;
+    }
   }
 }
 

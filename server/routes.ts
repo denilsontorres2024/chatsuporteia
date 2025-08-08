@@ -179,6 +179,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { conversationId } = req.params;
       
+      console.log(`Buscando conversa: ${conversationId}`);
+      
       const response = await fetch(`${CHATWOOT_CONFIG.baseURL}/api/v1/accounts/${CHATWOOT_CONFIG.accountId}/conversations/${conversationId}`, {
         method: 'GET',
         headers: {
@@ -187,13 +189,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         },
       });
 
+      const responseText = await response.text();
+      console.log(`Resposta da API Chatwoot (conversa ${conversationId}):`, response.status, responseText);
+
       if (!response.ok) {
-        const errorText = await response.text();
-        console.error('Chatwoot get conversation error:', response.status, errorText);
-        return res.status(response.status).json({ error: errorText });
+        console.error('Chatwoot get conversation error:', response.status, responseText);
+        return res.status(response.status).json({ error: responseText });
       }
 
-      const data = await response.json();
+      const data = JSON.parse(responseText);
       res.json(data);
     } catch (error) {
       console.error('Get conversation error:', error);

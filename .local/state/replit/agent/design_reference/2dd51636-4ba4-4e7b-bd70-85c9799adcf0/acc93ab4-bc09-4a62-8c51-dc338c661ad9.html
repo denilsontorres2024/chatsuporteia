@@ -1,0 +1,577 @@
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academia Lend[IA]ria - Chat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#d4af37',
+                        'bg-dark': '#0a0a0a',
+                        'card-dark': '#1a1a1a',
+                        'text-secondary': '#9ca3af'
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-bg-dark text-white font-sans overflow-hidden">
+    <!-- @COMPONENT: LoginScreen [initial screen with fixed credentials] -->
+    <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-bg-dark">
+        <div class="w-full max-w-md p-8 mx-4">
+            <!-- Logo and Branding -->
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 mx-auto mb-4 bg-gradient-to-br from-primary to-yellow-600 rounded-2xl flex items-center justify-center">
+                    <i class="fas fa-graduation-cap text-2xl text-black"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-white mb-2">Academia Lend<span class="text-primary">[IA]</span>ria</h1>
+                <p class="text-text-secondary">Acesse sua conta para continuar</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="space-y-6">
+                <div>
+                    <label for="username" class="block text-sm font-medium text-text-secondary mb-2">
+                        Usuário
+                    </label>
+                    <input 
+                        type="text" 
+                        id="username" 
+                        value="admin"
+                        class="w-full px-4 py-3 bg-card-dark border border-gray-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-white placeholder-text-secondary transition-all"
+                        placeholder="Digite seu usuário"
+                        data-bind="loginForm.username"
+                    >
+                </div>
+
+                <div>
+                    <label for="password" class="block text-sm font-medium text-text-secondary mb-2">
+                        Senha
+                    </label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        value="Lendario2025"
+                        class="w-full px-4 py-3 bg-card-dark border border-gray-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-white placeholder-text-secondary transition-all"
+                        placeholder="Digite sua senha"
+                        data-bind="loginForm.password"
+                    >
+                </div>
+
+                <button 
+                    type="submit" 
+                    class="w-full bg-primary text-black font-semibold py-3 px-4 rounded-lg hover:bg-yellow-500 transition-colors duration-200 focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-bg-dark"
+                    data-event="click:handleLogin"
+                    data-implementation="Validate credentials and redirect to chat"
+                >
+                    <i class="fas fa-sign-in-alt mr-2"></i>
+                    Entrar
+                </button>
+            </form>
+
+            <div class="mt-6 text-center">
+                <p class="text-text-secondary text-sm">
+                    Precisa de ajuda? 
+                    <a href="#" class="text-primary hover:text-yellow-500 transition-colors">
+                        Entre em contato
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: LoginScreen -->
+
+    <!-- @COMPONENT: ChatApplication [main chat interface after login] -->
+    <div id="chatApp" class="hidden fixed inset-0 bg-bg-dark">
+        <!-- Mobile Header -->
+        <div class="lg:hidden bg-card-dark p-4 flex items-center justify-between border-b border-gray-700">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-primary to-yellow-600 rounded-full flex items-center justify-center">
+                    <i class="fas fa-graduation-cap text-black"></i>
+                </div>
+                <div>
+                    <h2 class="font-semibold text-white">Academia Lend<span class="text-primary">[IA]</span>ria</h2>
+                    <div class="flex items-center space-x-1">
+                        <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                        <span class="text-xs text-text-secondary">Online</span>
+                    </div>
+                </div>
+            </div>
+            <button class="text-text-secondary hover:text-white transition-colors" data-event="click:logout">
+                <i class="fas fa-sign-out-alt text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Desktop: Sidebar + Chat Layout -->
+        <div class="hidden lg:flex h-full">
+            <!-- Sidebar -->
+            <div class="w-80 bg-card-dark border-r border-gray-700 flex flex-col">
+                <!-- Sidebar Header -->
+                <div class="p-4 border-b border-gray-700">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-primary to-yellow-600 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-graduation-cap text-lg text-black"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-white">Academia Lend<span class="text-primary">[IA]</span>ria</h2>
+                            <p class="text-xs text-text-secondary">Assistente Inteligente</p>
+                        </div>
+                    </div>
+                    
+                    <!-- User Info -->
+                    <div class="flex items-center justify-between p-3 bg-bg-dark rounded-lg">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                                <span class="text-black font-semibold text-sm">A</span>
+                            </div>
+                            <span class="text-sm font-medium" data-bind="user.name">admin</span>
+                        </div>
+                        <button class="text-text-secondary hover:text-white transition-colors" data-event="click:logout">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Conversation List -->
+                <div class="flex-1 overflow-y-auto">
+                    <div class="p-4">
+                        <h3 class="text-sm font-medium text-text-secondary mb-3">Conversas Ativas</h3>
+                        
+                        <!-- @MAP: conversations.map(conversation => ( -->
+                        <div class="bg-primary/10 border-l-2 border-primary p-3 rounded-lg mb-2 cursor-pointer" data-mock="true">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-medium text-sm">Suporte Geral</span>
+                                <span class="text-xs text-text-secondary">12:34</span>
+                            </div>
+                            <p class="text-xs text-text-secondary line-clamp-2">Como posso ajudar você hoje?</p>
+                            <div class="flex items-center justify-between mt-2">
+                                <div class="flex items-center space-x-1">
+                                    <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                                    <span class="text-xs text-green-500">Online</span>
+                                </div>
+                                <div class="w-5 h-5 bg-primary rounded-full flex items-center justify-center">
+                                    <span class="text-xs text-black font-bold">1</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Chat Area -->
+            <div class="flex-1 flex flex-col">
+                <!-- Chat Header -->
+                <div class="bg-card-dark p-4 border-b border-gray-700 flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-gradient-to-br from-primary to-yellow-600 rounded-full flex items-center justify-center">
+                            <i class="fas fa-robot text-black"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold">Assistente IA</h3>
+                            <div class="flex items-center space-x-1">
+                                <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                                <span class="text-xs text-text-secondary">Digitando...</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button class="p-2 text-text-secondary hover:text-white hover:bg-gray-700 rounded-lg transition-colors">
+                            <i class="fas fa-phone"></i>
+                        </button>
+                        <button class="p-2 text-text-secondary hover:text-white hover:bg-gray-700 rounded-lg transition-colors">
+                            <i class="fas fa-video"></i>
+                        </button>
+                        <button class="p-2 text-text-secondary hover:text-white hover:bg-gray-700 rounded-lg transition-colors">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Messages Area -->
+                <div class="flex-1 overflow-y-auto bg-bg-dark" id="messagesContainer">
+                    <div class="p-4 space-y-4">
+                        <!-- Welcome Message -->
+                        <div class="flex justify-center">
+                            <div class="bg-card-dark px-4 py-2 rounded-full text-sm text-text-secondary">
+                                Conversa iniciada hoje às 12:30
+                            </div>
+                        </div>
+
+                        <!-- Bot Welcome Message -->
+                        <div class="flex items-start space-x-3" data-mock="true">
+                            <div class="w-8 h-8 bg-gradient-to-br from-primary to-yellow-600 rounded-full flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-robot text-black text-sm"></i>
+                            </div>
+                            <div class="max-w-xs lg:max-w-md">
+                                <div class="bg-card-dark p-3 rounded-lg rounded-tl-none">
+                                    <p class="text-sm">Olá! 👋 Bem-vindo à Academia Lend[IA]ria! Sou seu assistente inteligente e estou aqui para ajudar com suas dúvidas sobre nossos cursos, metodologias e muito mais.</p>
+                                </div>
+                                <span class="text-xs text-text-secondary mt-1 block">12:30</span>
+                            </div>
+                        </div>
+
+                        <!-- @MAP: messages.map(message => ( -->
+                        <!-- User Message -->
+                        <div class="flex items-start space-x-3 justify-end" data-mock="true">
+                            <div class="max-w-xs lg:max-w-md text-right">
+                                <div class="bg-primary text-black p-3 rounded-lg rounded-tr-none">
+                                    <p class="text-sm">Olá! Gostaria de saber mais sobre os cursos disponíveis.</p>
+                                </div>
+                                <span class="text-xs text-text-secondary mt-1 block">12:31</span>
+                            </div>
+                            <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
+                                <span class="text-black font-semibold text-sm">A</span>
+                            </div>
+                        </div>
+
+                        <!-- Bot Response -->
+                        <div class="flex items-start space-x-3" data-mock="true">
+                            <div class="w-8 h-8 bg-gradient-to-br from-primary to-yellow-600 rounded-full flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-robot text-black text-sm"></i>
+                            </div>
+                            <div class="max-w-xs lg:max-w-md">
+                                <div class="bg-card-dark p-3 rounded-lg rounded-tl-none">
+                                    <p class="text-sm">Ótima pergunta! 🎯 Temos diversos cursos em:</p>
+                                    <ul class="text-sm mt-2 space-y-1">
+                                        <li>• Inteligência Artificial</li>
+                                        <li>• Marketing Digital</li>
+                                        <li>• Programação</li>
+                                        <li>• Empreendedorismo</li>
+                                    </ul>
+                                    <p class="text-sm mt-2">Qual área te interessa mais?</p>
+                                </div>
+                                <span class="text-xs text-text-secondary mt-1 block">12:32</span>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+
+                        <!-- Typing Indicator -->
+                        <div class="flex items-start space-x-3" id="typingIndicator" data-mock="true">
+                            <div class="w-8 h-8 bg-gradient-to-br from-primary to-yellow-600 rounded-full flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-robot text-black text-sm"></i>
+                            </div>
+                            <div class="bg-card-dark p-3 rounded-lg rounded-tl-none">
+                                <div class="flex space-x-1">
+                                    <div class="w-2 h-2 bg-text-secondary rounded-full animate-bounce"></div>
+                                    <div class="w-2 h-2 bg-text-secondary rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+                                    <div class="w-2 h-2 bg-text-secondary rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Message Input -->
+                <div class="bg-card-dark border-t border-gray-700 p-4">
+                    <div class="flex items-end space-x-3">
+                        <button class="p-2 text-text-secondary hover:text-primary transition-colors">
+                            <i class="fas fa-paperclip text-lg"></i>
+                        </button>
+                        <div class="flex-1 relative">
+                            <textarea 
+                                id="messageInput"
+                                rows="1"
+                                class="w-full bg-bg-dark border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-text-secondary resize-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                                placeholder="Digite sua mensagem..."
+                                data-bind="messageInput.value"
+                                data-implementation="Auto-resize based on content, max 4 rows"
+                            ></textarea>
+                        </div>
+                        <button 
+                            id="sendButton"
+                            class="bg-primary text-black p-3 rounded-lg hover:bg-yellow-500 transition-colors focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-card-dark"
+                            data-event="click:sendMessage"
+                            data-implementation="Send message to Chatwoot API and update UI"
+                        >
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between mt-2 text-xs text-text-secondary">
+                        <span>Pressione Enter para enviar</span>
+                        <span class="flex items-center space-x-1">
+                            <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <span>Online</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile: Full Screen Chat -->
+        <div class="lg:hidden flex flex-col h-full">
+            <!-- Messages Area -->
+            <div class="flex-1 overflow-y-auto bg-bg-dark" id="mobileMessagesContainer">
+                <div class="p-4 space-y-4">
+                    <!-- Welcome Message -->
+                    <div class="flex justify-center">
+                        <div class="bg-card-dark px-4 py-2 rounded-full text-sm text-text-secondary">
+                            Conversa iniciada hoje
+                        </div>
+                    </div>
+
+                    <!-- Same messages as desktop, responsive versions -->
+                    <div class="flex items-start space-x-3" data-mock="true">
+                        <div class="w-8 h-8 bg-gradient-to-br from-primary to-yellow-600 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-robot text-black text-sm"></i>
+                        </div>
+                        <div class="max-w-xs">
+                            <div class="bg-card-dark p-3 rounded-lg rounded-tl-none">
+                                <p class="text-sm">Olá! 👋 Bem-vindo à Academia Lend[IA]ria!</p>
+                            </div>
+                            <span class="text-xs text-text-secondary mt-1 block">12:30</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start space-x-3 justify-end" data-mock="true">
+                        <div class="max-w-xs text-right">
+                            <div class="bg-primary text-black p-3 rounded-lg rounded-tr-none">
+                                <p class="text-sm">Quais cursos vocês oferecem?</p>
+                            </div>
+                            <span class="text-xs text-text-secondary mt-1 block">12:31</span>
+                        </div>
+                        <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
+                            <span class="text-black font-semibold text-sm">A</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Message Input -->
+            <div class="bg-card-dark border-t border-gray-700 p-4 safe-area-inset-bottom">
+                <div class="flex items-end space-x-3">
+                    <div class="flex-1 relative">
+                        <textarea 
+                            rows="1"
+                            class="w-full bg-bg-dark border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-text-secondary resize-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                            placeholder="Digite sua mensagem..."
+                            data-bind="mobileMessageInput.value"
+                        ></textarea>
+                    </div>
+                    <button 
+                        class="bg-primary text-black p-3 rounded-lg hover:bg-yellow-500 transition-colors"
+                        data-event="click:sendMobileMessage"
+                    >
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: ChatApplication -->
+
+    <!-- @COMPONENT: FloatingChatButton [floating button when chat is minimized] -->
+    <div id="floatingChatButton" class="hidden fixed bottom-6 right-6 z-50">
+        <button 
+            class="w-16 h-16 bg-primary text-black rounded-full shadow-2xl hover:bg-yellow-500 transition-all duration-300 hover:scale-110 flex items-center justify-center"
+            data-event="click:openChat"
+            data-implementation="Show chat widget and hide floating button"
+        >
+            <i class="fas fa-comments text-xl"></i>
+            <!-- Notification Badge -->
+            <div class="absolute -top-2 -right-2 w-6 h-6 bg-red-500 rounded-full flex items-center justify-center">
+                <span class="text-xs font-bold text-white" data-bind="unreadCount">3</span>
+            </div>
+        </button>
+    </div>
+    <!-- @END_COMPONENT: FloatingChatButton -->
+
+    <script>
+        (function() {
+            // TODO: Implement Chatwoot API integration, contact/conversation management
+            
+            // @STATE: isLoggedIn:boolean = false
+            // @STATE: currentConversation:object = null
+            // @STATE: messages:array = []
+            // @STATE: isTyping:boolean = false
+            
+            const CHATWOOT_CONFIG = {
+                baseURL: 'https://admin-sdr.lendario.ai',
+                accountId: 1,
+                token: 'T8Hh7qQUtyiaSnHSooNyCL9d',
+                inboxId: 1,
+                inboxName: 'deniteste'
+            };
+
+            const loginScreen = document.getElementById('loginScreen');
+            const chatApp = document.getElementById('chatApp');
+            const floatingButton = document.getElementById('floatingChatButton');
+            const loginForm = document.getElementById('loginForm');
+
+            // Login handling
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                
+                // TODO: Validate credentials against fixed values
+                if (username === 'admin' && password === 'Lendario2025') {
+                    handleSuccessfulLogin();
+                } else {
+                    showErrorMessage('Credenciais inválidas');
+                }
+            });
+
+            function handleSuccessfulLogin() {
+                loginScreen.classList.add('hidden');
+                chatApp.classList.remove('hidden');
+                
+                // TODO: Initialize Chatwoot session
+                initializeChatwootSession();
+                
+                // Auto-scroll to bottom of messages
+                setTimeout(() => {
+                    const messagesContainer = document.getElementById('messagesContainer');
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                }, 100);
+            }
+
+            function initializeChatwootSession() {
+                // TODO: Check localStorage for existing session
+                // TODO: Create contact and conversation if needed
+                // TODO: Start message polling
+                console.log('Initializing Chatwoot session...');
+                
+                // Simulate typing indicator
+                setTimeout(() => {
+                    document.getElementById('typingIndicator').style.display = 'none';
+                }, 3000);
+            }
+
+            // Message input handling
+            const messageInputs = document.querySelectorAll('#messageInput, [data-bind="mobileMessageInput.value"]');
+            const sendButtons = document.querySelectorAll('#sendButton, [data-event="click:sendMobileMessage"]');
+
+            messageInputs.forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        sendMessage(this.value);
+                        this.value = '';
+                    }
+                });
+
+                // Auto-resize textarea
+                input.addEventListener('input', function() {
+                    this.style.height = 'auto';
+                    this.style.height = Math.min(this.scrollHeight, 96) + 'px';
+                });
+            });
+
+            sendButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const input = this.parentElement.querySelector('textarea');
+                    if (input.value.trim()) {
+                        sendMessage(input.value);
+                        input.value = '';
+                        input.style.height = 'auto';
+                    }
+                });
+            });
+
+            function sendMessage(content) {
+                if (!content.trim()) return;
+                
+                // TODO: Send message to Chatwoot API
+                console.log('Sending message:', content);
+                
+                // Add message to UI
+                addMessageToUI({
+                    content: content,
+                    message_type: 'incoming',
+                    created_at: new Date().toISOString(),
+                    sender: { name: 'admin' }
+                });
+
+                // Simulate bot response
+                setTimeout(() => {
+                    addMessageToUI({
+                        content: 'Obrigado pela sua mensagem! Nossa equipe responderá em breve.',
+                        message_type: 'outgoing',
+                        created_at: new Date().toISOString(),
+                        sender: { name: 'Academia Lend[IA]ria' }
+                    });
+                }, 1500);
+            }
+
+            function addMessageToUI(message) {
+                const containers = [
+                    document.getElementById('messagesContainer'),
+                    document.getElementById('mobileMessagesContainer')
+                ];
+
+                containers.forEach(container => {
+                    if (container) {
+                        const messageElement = createMessageElement(message);
+                        container.querySelector('.space-y-4').appendChild(messageElement);
+                        container.scrollTop = container.scrollHeight;
+                    }
+                });
+            }
+
+            function createMessageElement(message) {
+                const div = document.createElement('div');
+                const isUser = message.message_type === 'incoming';
+                const time = new Date(message.created_at).toLocaleTimeString('pt-BR', { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+
+                div.className = `flex items-start space-x-3 ${isUser ? 'justify-end' : ''}`;
+                div.innerHTML = `
+                    ${!isUser ? `
+                        <div class="w-8 h-8 bg-gradient-to-br from-primary to-yellow-600 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-robot text-black text-sm"></i>
+                        </div>
+                    ` : ''}
+                    <div class="max-w-xs lg:max-w-md ${isUser ? 'text-right' : ''}">
+                        <div class="p-3 rounded-lg ${isUser ? 'bg-primary text-black rounded-tr-none' : 'bg-card-dark rounded-tl-none'}">
+                            <p class="text-sm">${message.content}</p>
+                        </div>
+                        <span class="text-xs text-text-secondary mt-1 block">${time}</span>
+                    </div>
+                    ${isUser ? `
+                        <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
+                            <span class="text-black font-semibold text-sm">A</span>
+                        </div>
+                    ` : ''}
+                `;
+
+                return div;
+            }
+
+            // Logout handling
+            document.querySelectorAll('[data-event="click:logout"]').forEach(button => {
+                button.addEventListener('click', function() {
+                    // TODO: Clear localStorage session data
+                    chatApp.classList.add('hidden');
+                    loginScreen.classList.remove('hidden');
+                    document.getElementById('username').value = 'admin';
+                    document.getElementById('password').value = 'Lendario2025';
+                });
+            });
+
+            function showErrorMessage(message) {
+                // TODO: Implement error toast notification
+                alert(message);
+            }
+
+            // @FUNCTIONALITY: Message polling should run every 3 seconds to check for new messages
+            // TODO: Implement polling mechanism for real-time updates
+            
+            // @FUNCTIONALITY: Persistent session management with localStorage
+            // TODO: Save/restore contactId, conversationId, sourceId
+
+        })();
+    </script>
+</body>
+</html>
